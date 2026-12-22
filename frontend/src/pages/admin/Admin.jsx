@@ -74,12 +74,23 @@ export function useOverview() {
   return { data, error, refresh, token };
 }
 export function AdminDashboard() {
+  const { user } = useAuth();
   const { data, error } = useOverview();
+
+  const examsList = data?.exams || [];
+  const publishedCount = examsList.filter((e) => e.status === "published").length;
+  const draftCount = examsList.filter((e) => e.status === "draft").length;
+  const otherExamCount = Math.max(0, examsList.length - publishedCount - draftCount);
+  const totalRegs = Number(data?.registrations || 0);
+  const totalAttempts = Number(data?.attempts || 0);
+  const completionRate = totalRegs > 0 ? Math.min(100, Math.round((totalAttempts / totalRegs) * 100)) : 0;
+  const publishedPct = examsList.length > 0 ? Math.round((publishedCount / examsList.length) * 100) : 0;
+
   return (
     <Shell
-      title="Operations overview"
+      title="Operations Overview"
       kicker="ADMIN CONTROL CENTER"
-      description="A clear view of exams, users, participation and performance."
+      description="Monitor examinations, candidate participation, proctoring activity, and platform metrics in real time."
       action={
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <Link to="/admin/proctoring" className="btn btn-outline small">
@@ -97,11 +108,35 @@ export function AdminDashboard() {
         </div>
       }
     >
+      {error && <div className="alert error">{error}</div>}
       {!data ? (
         <Loading />
       ) : (
         <>
-          <div className="grid-4">
+          {/* Executive Admin Hero Banner */}
+          <div className="admin-hero-banner">
+            <div className="admin-hero-copy">
+              <span className="admin-hero-pill">
+                <ShieldCheck size={12} /> OPERATIONS CONSOLE · LIVE METRICS
+              </span>
+              <h2>Welcome, {user?.name?.split(" ")[0] || "Admin"}</h2>
+              <p>
+                Managing <strong>{examsList.length}</strong> examination{examsList.length === 1 ? "" : "s"},{" "}
+                <strong>{data.students}</strong> registered student{data.students === 1 ? "" : "s"}, and{" "}
+                <strong>{totalAttempts}</strong> evaluated attempt{totalAttempts === 1 ? "" : "s"}.
+              </p>
+            </div>
+            <div className="admin-hero-actions">
+              <Link to="/admin/exams" className="btn btn-white small">
+                <Plus size={15} /> Configure Exams
+              </Link>
+              <Link to="/admin/proctoring" className="btn btn-glass small">
+                <Video size={15} /> Surveillance Hub
+              </Link>
+            </div>
+          </div>
+
+          <div className="grid-4" style={{ marginTop: 20 }}>
             <Stat
               icon={Users}
               label="Total Students"
@@ -113,50 +148,155 @@ export function AdminDashboard() {
               label="Exam Registrations"
               value={data.registrations}
               tone="cyan"
-              delta="Demo enrollments"
+              delta="Active enrollments"
             />
             <Stat
               icon={BookOpen}
               label="Papers Submitted"
               value={data.papers.length}
               tone="purple"
-              delta="Academic workflow"
+              delta="Review pipeline"
             />
             <Stat
               icon={TrendingUp}
               label="Completed Attempts"
               value={data.attempts}
               tone="green"
-              delta="Evaluated exams"
+              delta={`${completionRate}% of registrations`}
             />
           </div>
-          <div className="grid-2" style={{ marginTop: 22 }}>
+
+          {/* Quick Admin Actions */}
+          <div className="admin-quick-grid" style={{ marginTop: 20 }}>
+            <Link to="/admin/exams" className="admin-quick-card">
+              <span className="admin-quick-icon blue">
+                <CalendarDays size={18} />
+              </span>
+              <div>
+                <strong>Exam Scheduling</strong>
+                <small>{publishedCount} published · {draftCount} draft</small>
+              </div>
+              <ArrowUpRight size={15} className="admin-quick-arrow" />
+            </Link>
+            <Link to="/admin/students" className="admin-quick-card">
+              <span className="admin-quick-icon green">
+                <Users size={18} />
+              </span>
+              <div>
+                <strong>Student Directory</strong>
+                <small>{data.students} candidate profiles</small>
+              </div>
+              <ArrowUpRight size={15} className="admin-quick-arrow" />
+            </Link>
+            <Link to="/admin/results" className="admin-quick-card">
+              <span className="admin-quick-icon purple">
+                <BarChart3 size={18} />
+              </span>
+              <div>
+                <strong>Results & Analytics</strong>
+                <small>{totalAttempts} evaluated submissions</small>
+              </div>
+              <ArrowUpRight size={15} className="admin-quick-arrow" />
+            </Link>
+            <Link to="/admin/transactions" className="admin-quick-card">
+              <span className="admin-quick-icon cyan">
+                <Wallet size={18} />
+              </span>
+              <div>
+                <strong>Wallet Ledger</strong>
+                <small>Credits & exam fee logs</small>
+              </div>
+              <ArrowUpRight size={15} className="admin-quick-arrow" />
+            </Link>
+          </div>
+
+          {/* Analytics & Schedule Grid */}
+          <div className="grid-2" style={{ marginTop: 20 }}>
             <div className="panel">
               <div className="panel-head">
-                <h3>Examination schedule</h3>
-                <Link className="action-link" to="/admin/exams">
-                  See all →
+                <div>
+                  <h3>Platform Metrics & Conversion</h3>
+                  <p className="muted">Live breakdown from your examination catalog and attempt records.</p>
+                </div>
+                <Link className="action-link" to="/admin/registrations">
+                  Registrations <ArrowUpRight size={14} />
                 </Link>
               </div>
-              {data.exams.map((e) => (
-                <div className="admin-row" key={e.id}>
-                  <div className="admin-row-icon">
-                    <CalendarDays size={20} />
+
+              <div className="admin-analytics-stack">
+                <div className="admin-metric-bar-card">
+                  <div className="admin-metric-bar-head">
+                    <span>Published Exam Ratio</span>
+                    <strong className="tabular-nums">
+                      {publishedCount} / {examsList.length} ({publishedPct}%)
+                    </strong>
                   </div>
-                  <div>
-                    <strong>{e.title}</strong>
-                    <small>
-                      {friendlyDate(e.date)} · {e.type}
-                    </small>
+                  <div className="admin-metric-track">
+                    <div className="admin-metric-fill blue" style={{ width: `${publishedPct}%` }} />
                   </div>
-                  <span className="tag">{e.status}</span>
+                  <small className="muted">
+                    {publishedCount} published · {draftCount} draft · {otherExamCount} completed/other
+                  </small>
                 </div>
-              ))}
+
+                <div className="admin-metric-bar-card">
+                  <div className="admin-metric-bar-head">
+                    <span>Attempt Completion Rate</span>
+                    <strong className="tabular-nums">
+                      {totalAttempts} / {totalRegs} ({completionRate}%)
+                    </strong>
+                  </div>
+                  <div className="admin-metric-track">
+                    <div className="admin-metric-fill green" style={{ width: `${completionRate}%` }} />
+                  </div>
+                  <small className="muted">
+                    Ratio of completed attempts to total exam registrations
+                  </small>
+                </div>
+              </div>
+
+              <div className="hr" />
+
+              <div className="panel-head" style={{ marginBottom: 10 }}>
+                <h3>Examination Schedule</h3>
+                <Link className="action-link" to="/admin/exams">
+                  Manage all <ArrowUpRight size={14} />
+                </Link>
+              </div>
+              {examsList.length ? (
+                examsList.slice(0, 5).map((e) => (
+                  <div className="admin-row" key={e.id}>
+                    <div className="admin-row-icon">
+                      <CalendarDays size={18} />
+                    </div>
+                    <div>
+                      <strong>{e.title}</strong>
+                      <small>
+                        {friendlyDate(e.date)} · {e.type}
+                      </small>
+                    </div>
+                    <span className={`tag ${e.status === "published" ? "green" : e.status === "draft" ? "orange" : "gray"}`}>
+                      {e.status}
+                    </span>
+                  </div>
+                ))
+              ) : (
+                <Empty title="No examinations yet" text="Create an examination to populate the schedule." />
+              )}
             </div>
+
             <div className="panel">
-              <h3>Latest system activity</h3>
+              <div className="panel-head">
+                <div>
+                  <h3>Latest System Activity</h3>
+                  <p className="muted">Recent administrative and examination audit events.</p>
+                </div>
+                <Link className="action-link" to="/admin/configuration">
+                  Settings <ArrowUpRight size={14} />
+                </Link>
+              </div>
               {data.audit.length ? (
-                data.audit.slice(0, 6).map((a) => (
+                data.audit.slice(0, 8).map((a) => (
                   <div className="admin-row" key={a.id}>
                     <div className="admin-row-icon">
                       <ShieldCheck size={18} />
@@ -170,7 +310,7 @@ export function AdminDashboard() {
                   </div>
                 ))
               ) : (
-                <Empty title="No recent activity" />
+                <Empty title="No recent activity" text="Audit events will appear here as actions occur." />
               )}
             </div>
           </div>

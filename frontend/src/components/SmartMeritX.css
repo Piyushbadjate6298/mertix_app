@@ -104,9 +104,9 @@
   display: flex;
   flex-direction: column;
   background: #ffffff;
-  border: 1px solid #dbe6f5;
+  border: 1px solid #e2e8f0;
   border-radius: 20px;
-  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22), 0 6px 20px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2), 0 4px 16px rgba(15, 23, 42, 0.08);
   overflow: hidden;
   animation: smxWindowIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -261,7 +261,7 @@
   flex: 1;
   overflow-y: auto;
   padding: 16px 14px;
-  background: #f8fbff;
+  background: #f8fafc;
   display: flex;
   flex-direction: column;
   gap: 12px;

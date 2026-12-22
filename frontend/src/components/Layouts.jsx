@@ -358,12 +358,12 @@ export function Shell({ children, title, kicker, description, action }) {
           </div>
           <div className="topbar-right">
             <span className="demo-pill">
-              <span /> Browser-local demo
+              <span /> MeritX {user?.role === "superadmin" ? "Finance" : user?.role || "Portal"}
             </span>
-            <div className="avatar">{user?.name?.charAt(0) || "M"}</div>
+            <div className="avatar">{user?.name?.charAt(0)?.toUpperCase() || "M"}</div>
             <div className="top-user">
               <strong>{user?.name}</strong>
-              <small>{user?.role}</small>
+              <small>{user?.email || user?.role}</small>
             </div>
             <button
               className="btn btn-outline small topbar-signout-btn"
@@ -397,12 +397,14 @@ export function Shell({ children, title, kicker, description, action }) {
 export function Stat({ icon: Icon, label, value, delta, tone = "blue" }) {
   return (
     <div className="stat-card">
-      <div className={"stat-symbol " + tone}>
-        <Icon size={21} />
+      <div className="stat-card-top">
+        <div className={"stat-symbol " + tone}>
+          <Icon size={20} />
+        </div>
+        {delta && <span className="stat-delta">{delta}</span>}
       </div>
       <span className="muted-label">{label}</span>
-      <strong>{value}</strong>
-      {delta && <span className="stat-delta">{delta}</span>}
+      <strong className="tabular-nums">{value}</strong>
     </div>
   );
 }

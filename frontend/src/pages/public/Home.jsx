@@ -550,12 +550,12 @@ export default function Home() {
                                   >
                                     <stop
                                       offset="0%"
-                                      stopColor="#3548c5"
-                                      stopOpacity="0.28"
+                                      stopColor="#38bdf8"
+                                      stopOpacity="0.34"
                                     />
                                     <stop
                                       offset="100%"
-                                      stopColor="#0ca7b7"
+                                      stopColor="#2563eb"
                                       stopOpacity="0.0"
                                     />
                                   </linearGradient>
@@ -567,11 +567,11 @@ export default function Home() {
                                 <path
                                   d="M6,74 C55,68 95,52 140,42 C185,32 215,18 250,14"
                                   fill="none"
-                                  stroke="#2739b8"
+                                  stroke="#38bdf8"
                                   strokeWidth="3"
                                   strokeLinecap="round"
                                 />
-                                <circle cx="250" cy="14" r="4.5" fill="#0ca7b7" />
+                                <circle cx="250" cy="14" r="5" fill="#7dd3fc" />
                               </svg>
                             </div>
 

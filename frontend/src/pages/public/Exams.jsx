@@ -207,23 +207,28 @@ export default function Exams() {
     <>
       <SiteHeader />
       <main className="exams-page">
-        <div className="container">
-          <nav className="exams-breadcrumb" aria-label="Breadcrumb">
-            <Link to="/">Home</Link>
-            <span>/</span>
-            <span>Examinations</span>
-          </nav>
+        <section className="exams-hero-banner">
+          <div className="container">
+            <nav className="exams-breadcrumb" aria-label="Breadcrumb">
+              <Link to="/">Home</Link>
+              <span>/</span>
+              <span>Examinations</span>
+            </nav>
 
-          <div className="exams-heading">
-            <h1>
-              Our Examinations for <span className="gradient-text">JEE, NEET & Tech</span>
-            </h1>
-            <p>
-              Structured mock tests and timed assessments built on an authentic NTA-style
-              CBT interface. Filter by exam track, search by subject, and register directly
-              from your student wallet.
-            </p>
+            <div className="exams-heading">
+              <h1>
+                Our Examinations for <span className="mx-hero-highlight">JEE, NEET & Tech</span>
+              </h1>
+              <p>
+                Structured mock tests and timed assessments built on an authentic NTA-style
+                CBT interface. Filter by exam track, search by subject, and register directly
+                from your student wallet.
+              </p>
+            </div>
           </div>
+        </section>
+
+        <div className="container exams-catalog-body">
 
           <div className="exam-controls-bar">
             <div className="exam-filter-pill">

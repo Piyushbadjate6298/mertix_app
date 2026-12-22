@@ -41,10 +41,11 @@
   align-items: center;
   gap: 5px;
   align-self: flex-start;
-  padding: 3px 9px;
+  padding: 4px 10px;
   border-radius: 999px;
-  background: #eef0ff;
-  color: #3548c5;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  color: #2563eb;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -52,10 +53,11 @@
 
 .mx-promo-header h2 {
   margin: 0;
+  font-family: var(--font-display);
   font-size: 20px;
   font-weight: 800;
   letter-spacing: -0.03em;
-  color: #171d39;
+  color: #0f172a;
   line-height: 1.25;
 }
 
@@ -123,7 +125,7 @@
 
 .mx-promo-fallback strong {
   font-size: 24px;
-  font-family: Manrope, sans-serif;
+  font-family: var(--font-display);
 }
 
 .mx-promo-fallback small {

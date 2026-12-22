@@ -931,15 +931,25 @@ export function StudentDashboard() {
   const acc = attempts.length
     ? Math.round(attempts.reduce((s, a) => s + (a.result?.accuracy || 0), 0) / attempts.length)
     : 0;
+  const bestPct = attempts.length
+    ? Math.max(
+        ...attempts.map((a) => {
+          const total = a.result?.maximumMarks || a.result?.totalMarks || (a.result?.total ? a.result.total * 4 : 100);
+          return a.result?.percentage ?? Math.max(0, Math.round(((a.result?.score || 0) / (total || 1)) * 100));
+        })
+      )
+    : 0;
+  const recentAttempts = attempts.slice(0, 5);
+  const trendAttempts = attempts.slice(0, 6).reverse();
 
   const currentWallet = wallet || data.wallet || { availableBalance: 0, balance: 0, transactions: [] };
   const recentTransactions = (currentWallet.transactions || []).slice(0, 5);
 
   return (
     <Shell
-      title={`Welcome back, ${user.name.split(" ")[0]} 👋`}
+      title={`Welcome back, ${user.name.split(" ")[0]}`}
       kicker="STUDENT EXAMINATION HUB"
-      description="Track your registered examinations, results, accuracy, and national rankings."
+      description="Track your registered examinations, performance trends, accuracy, and wallet ledger in one place."
       action={
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <Link to="/student/leaderboard" className="btn btn-primary small">
@@ -954,13 +964,22 @@ export function StudentDashboard() {
       {/* Prominent Wallet Hero Card */}
       <div className="wallet-hero-card">
         <div className="wallet-hero-main">
-          <span className="demo-pill">DEMO MODE · SIMULATED INR</span>
+          <div className="wallet-hero-badges">
+            <span className="wallet-hero-pill">
+              <ShieldCheck size={12} /> DEMO MODE · SIMULATED INR
+            </span>
+            {user?.target && (
+              <span className="wallet-hero-pill subtle">
+                <Target size={12} /> Target: {user.target}
+              </span>
+            )}
+          </div>
           <div className="wallet-hero-label">Available Wallet Balance</div>
-          <div className="wallet-hero-balance">
+          <div className="wallet-hero-balance tabular-nums">
             {money(currentWallet.availableBalance ?? 0)}
           </div>
           <p className="wallet-hero-sub">
-            Individual student wallet · Used for competitive mock examination registrations and prizes.
+            Individual student wallet · Instant fee checkout for mock examinations and verified ledger tracking.
           </p>
         </div>
         <div className="wallet-hero-actions">
@@ -971,7 +990,7 @@ export function StudentDashboard() {
             <ArrowUpRight size={16} /> Withdraw
           </button>
           <Link to="/student/available" className="btn btn-glass">
-            <ArrowUpRight size={16} /> Register Exam
+            <BookOpen size={16} /> Register Exam
           </Link>
           <Link to="/student/wallet" className="btn btn-glass">
             <Wallet size={16} /> View Ledger
@@ -986,29 +1005,191 @@ export function StudentDashboard() {
           label="Available Balance"
           value={money(currentWallet.availableBalance ?? 0)}
           tone="green"
-          delta="Ready for registrations"
+          delta="Ready to enroll"
         />
         <Stat
           icon={ClipboardList}
           label="Registered Exams"
           value={registeredExams.length}
           tone="purple"
-          delta="Enrolled mock assessments"
+          delta="Active enrollments"
         />
         <Stat
           icon={Trophy}
           label="Tests Completed"
           value={attempts.length}
           tone="cyan"
-          delta="Evaluated attempts"
+          delta={attempts.length ? `Best: ${bestPct}%` : "Awaiting attempt"}
         />
         <Stat
           icon={Target}
           label="Average Accuracy"
           value={`${acc}%`}
           tone="default"
-          delta={attempts.length ? "Across evaluated tests" : "Awaiting first test"}
+          delta={attempts.length ? "Evaluated tests" : "No attempts yet"}
         />
+      </div>
+
+      {/* Quick Action Cards */}
+      <div className="quick-actions-grid" style={{ marginTop: 20 }}>
+        <Link to="/student/available" className="quick-action-card">
+          <span className="quick-action-icon blue">
+            <BookOpen size={18} />
+          </span>
+          <div className="quick-action-copy">
+            <strong>Browse Exams</strong>
+            <small>Discover JEE, NEET & Tech mocks</small>
+          </div>
+          <ChevronRight size={16} className="quick-action-arrow" />
+        </Link>
+        <Link to="/student/exams" className="quick-action-card">
+          <span className="quick-action-icon green">
+            <Play size={18} />
+          </span>
+          <div className="quick-action-copy">
+            <strong>My Exams</strong>
+            <small>{registeredExams.length} registered assessments</small>
+          </div>
+          <ChevronRight size={16} className="quick-action-arrow" />
+        </Link>
+        <Link to="/student/leaderboard" className="quick-action-card">
+          <span className="quick-action-icon purple">
+            <Trophy size={18} />
+          </span>
+          <div className="quick-action-copy">
+            <strong>Leaderboards</strong>
+            <small>National rank & cohort insights</small>
+          </div>
+          <ChevronRight size={16} className="quick-action-arrow" />
+        </Link>
+        <button
+          type="button"
+          className="quick-action-card"
+          onClick={() => window.dispatchEvent(new CustomEvent("meritx:open-chatbot"))}
+        >
+          <span className="quick-action-icon cyan">
+            <TrendingUp size={18} />
+          </span>
+          <div className="quick-action-copy">
+            <strong>Ask MeritX Mentor</strong>
+            <small>AI tutor for doubts & practice</small>
+          </div>
+          <ChevronRight size={16} className="quick-action-arrow" />
+        </button>
+      </div>
+
+      {/* Performance Visualization & Recently Attempted Examinations */}
+      <div className="grid-2 student-panels">
+        <section className="panel">
+          <div className="panel-head">
+            <div>
+              <h3>Performance & Accuracy Trend</h3>
+              <p className="muted">Score percentage and accuracy across your completed attempts.</p>
+            </div>
+            <Link className="action-link" to="/student/results">
+              Full history <ArrowUpRight size={14} />
+            </Link>
+          </div>
+          {trendAttempts.length ? (
+            <div className="perf-chart-wrap">
+              <div className="perf-summary-pills">
+                <span className="perf-pill">
+                  <span className="perf-dot score" /> Score %
+                </span>
+                <span className="perf-pill">
+                  <span className="perf-dot acc" /> Accuracy %
+                </span>
+                <span className="perf-pill muted">
+                  Avg Accuracy: <strong className="tabular-nums">{acc}%</strong>
+                </span>
+              </div>
+              <div className="perf-bars-list">
+                {trendAttempts.map((a, idx) => {
+                  const totalMarks = a.result?.maximumMarks || a.result?.totalMarks || (a.result?.total ? a.result.total * 4 : 100);
+                  const pct = a.result?.percentage ?? Math.max(0, Math.min(100, Math.round(((a.result?.score || 0) / (totalMarks || 1)) * 100)));
+                  const accuracyVal = Math.max(0, Math.min(100, Math.round(a.result?.accuracy || 0)));
+                  const matchedExam = registeredExams.find((ex) => ex.id === a.examId);
+                  const label = matchedExam?.title || a.exam?.title || `Attempt ${idx + 1}`;
+                  return (
+                    <div className="perf-bar-row" key={a.id || idx}>
+                      <div className="perf-bar-head">
+                        <span className="perf-bar-title" title={label}>{label}</span>
+                        <span className="perf-bar-nums tabular-nums">
+                          Score {pct}% · Acc {accuracyVal}%
+                        </span>
+                      </div>
+                      <div className="perf-track-pair">
+                        <div className="perf-track" title={`Score: ${pct}%`}>
+                          <div className="perf-fill score" style={{ width: `${pct}%` }} />
+                        </div>
+                        <div className="perf-track" title={`Accuracy: ${accuracyVal}%`}>
+                          <div className="perf-fill acc" style={{ width: `${accuracyVal}%` }} />
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <div style={{ padding: "16px 0" }}>
+              <Empty
+                title="No evaluated attempts yet"
+                text="Complete your first examination to visualize your real-time score and accuracy progress."
+              />
+            </div>
+          )}
+        </section>
+
+        <section className="panel">
+          <div className="panel-head">
+            <div>
+              <h3>Recently Attempted Examinations</h3>
+              <p className="muted">Your latest evaluated scorecards and completion states.</p>
+            </div>
+            <Link className="action-link" to="/student/results">
+              All results ({attempts.length}) <ArrowUpRight size={14} />
+            </Link>
+          </div>
+          {recentAttempts.length ? (
+            recentAttempts.map((a) => {
+              const matchedExam = registeredExams.find((ex) => ex.id === a.examId);
+              const totalMarks = a.result?.maximumMarks || a.result?.totalMarks || matchedExam?.marks || (a.result?.total ? a.result.total * 4 : 100);
+              const score = a.result?.score ?? 0;
+              const accuracyVal = Math.round(a.result?.accuracy || 0);
+              return (
+                <div className="result-mini" key={a.id}>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>{matchedExam?.title || a.exam?.title || a.examId}</strong>
+                    <small>
+                      Accuracy {accuracyVal}% ·{" "}
+                      {new Date(a.submittedAt || a.startedAt || Date.now()).toLocaleDateString("en-IN", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </small>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
+                    <span className="tag green tabular-nums">
+                      {score}/{totalMarks}
+                    </span>
+                    <Link className="btn btn-soft small" to={`/student/leaderboard?examId=${a.examId}`}>
+                      Rank
+                    </Link>
+                  </div>
+                </div>
+              );
+            })
+          ) : (
+            <div style={{ padding: "16px 0" }}>
+              <Empty
+                title="No completed attempts yet"
+                text="Once you submit a mock exam, your scorecard and rank link will appear here."
+              />
+            </div>
+          )}
+        </section>
       </div>
 
       {/* 2-Column Panels: Registered Exams & Recent Transactions */}

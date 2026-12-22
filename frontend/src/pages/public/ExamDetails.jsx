@@ -202,8 +202,8 @@ export default function ExamDetails() {
             <Loading />
           ) : !exam ? (
             <div className="panel" style={{ textAlign: 'center', padding: '50px 20px', margin: '40px auto', maxWidth: 500 }}>
-              <h3 style={{ fontSize: 20, marginBottom: 8, color: '#101a34' }}>{error || 'Examination Not Found'}</h3>
-              <p style={{ color: '#657b9a', fontSize: 14, marginBottom: 24 }}>
+              <h3 style={{ fontSize: 20, marginBottom: 8, color: '#0f172a' }}>{error || 'Examination Not Found'}</h3>
+              <p style={{ color: '#64748b', fontSize: 14, marginBottom: 24 }}>
                 {error ? 'Could not load examination details from the server. Check your connection and retry.' : 'This examination is either unavailable or has been removed.'}
               </p>
               <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
@@ -239,8 +239,8 @@ export default function ExamDetails() {
                 <div className="panel" style={{ marginTop: 19 }}>
                   <h3>Exam Rules & Fairness Instructions</h3>
                   {rules.map((rule) => (
-                    <p key={rule} style={{ display: 'flex', alignItems: 'start', gap: 10, fontSize: 12, color: '#657b9a' }}>
-                      <Check size={16} color="#1bc6a5" style={{ flexShrink: 0, marginTop: 2 }} />
+                    <p key={rule} style={{ display: 'flex', alignItems: 'start', gap: 10, fontSize: 13, color: '#475569', lineHeight: 1.6 }}>
+                      <Check size={16} color="#10b981" style={{ flexShrink: 0, marginTop: 3 }} />
                       {rule}
                     </p>
                   ))}
