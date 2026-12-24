@@ -202,8 +202,8 @@ export default function ExamDetails() {
             <Loading />
           ) : !exam ? (
             <div className="panel" style={{ textAlign: 'center', padding: '50px 20px', margin: '40px auto', maxWidth: 500 }}>
-              <h3 style={{ fontSize: 20, marginBottom: 8, color: '#101a34' }}>{error || 'Examination Not Found'}</h3>
-              <p style={{ color: '#657b9a', fontSize: 14, marginBottom: 24 }}>
+              <h3 style={{ fontSize: 20, marginBottom: 8, color: 'var(--text-primary)' }}>{error || 'Examination Not Found'}</h3>
+              <p style={{ color: 'var(--text-secondary)', fontSize: 14, marginBottom: 24 }}>
                 {error ? 'Could not load examination details from the server. Check your connection and retry.' : 'This examination is either unavailable or has been removed.'}
               </p>
               <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
@@ -239,8 +239,8 @@ export default function ExamDetails() {
                 <div className="panel" style={{ marginTop: 19 }}>
                   <h3>Exam Rules & Fairness Instructions</h3>
                   {rules.map((rule) => (
-                    <p key={rule} style={{ display: 'flex', alignItems: 'start', gap: 10, fontSize: 12, color: '#657b9a' }}>
-                      <Check size={16} color="#1bc6a5" style={{ flexShrink: 0, marginTop: 2 }} />
+                    <p key={rule} style={{ display: 'flex', alignItems: 'start', gap: 10, fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.65 }}>
+                      <Check size={16} color="#22C55E" style={{ flexShrink: 0, marginTop: 3 }} />
                       {rule}
                     </p>
                   ))}
@@ -272,26 +272,26 @@ export default function ExamDetails() {
                 <div className="hr" />
                 <small className="muted">REGISTRATION FEE</small>
                 {isFeeHidden ? (
-                  <h2 style={{ fontSize: 22, margin: '7px 0', color: '#2563eb' }}>
+                  <h2 style={{ fontSize: 22, margin: '7px 0', color: 'var(--neon-cyan)' }}>
                     <Link
                       to="/login"
                       state={{ from: `/exams/${id}`, examId: id, examTitle: exam?.title, resumePayment: true }}
-                      style={{ color: '#2563eb' }}
+                      style={{ color: 'var(--neon-cyan)' }}
                     >
                       Login to view price
                     </Link>
                   </h2>
                 ) : (
-                  <h2 style={{ fontSize: 32, margin: '7px 0' }}>
+                  <h2 style={{ fontSize: 32, margin: '7px 0', color: 'var(--text-primary)' }}>
                     {exam.fee ? money(exam.fee) : 'FREE'}
                   </h2>
                 )}
 
                 {user?.role === 'student' && wallet && (
-                  <div style={{ background: '#f8fafc', padding: '10px 14px', borderRadius: 8, margin: '14px 0', fontSize: 13, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-                    <span style={{ color: '#64748b' }}>Your Wallet Balance:</span>
+                  <div style={{ background: 'var(--bg-navy)', border: '1px solid var(--line)', padding: '11px 14px', borderRadius: 10, margin: '14px 0', fontSize: 13, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                    <span style={{ color: 'var(--text-secondary)' }}>Your Wallet Balance:</span>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <strong style={{ color: (wallet.availableBalance ?? 0) >= (exam.fee || 0) ? '#10b981' : '#ef4444' }}>
+                      <strong style={{ color: (wallet.availableBalance ?? 0) >= (exam.fee || 0) ? '#22C55E' : '#FB5367' }}>
                         {money(wallet.availableBalance)}
                       </strong>
                       {(wallet.availableBalance ?? 0) < (exam.fee || 0) && (

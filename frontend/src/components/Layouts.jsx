@@ -293,7 +293,7 @@ export function Shell({ children, title, kicker, description, action }) {
   const [mobile, setMobile] = useState(false);
   const links = routes[user?.role] || routes.student;
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-portal={user?.role || "student"}>
       <aside className={"app-sidebar " + (mobile ? "show" : "")}>
         <Link to="/" className="sidebar-brand">
           <Brand />

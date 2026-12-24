@@ -38,6 +38,9 @@ import {
 } from "../../lib/passwordValidation";
 import { ExamCard } from "./Exams";
 import HeroRewardSlide from "../../components/HeroRewardSlide";
+const HeroKnowledgeSphere3D = React.lazy(() =>
+  import("../../components/HeroKnowledgeSphere3D")
+);
 import {
   HERO_CAROUSEL_INTERVAL_MS,
   prizeSlidesConfig,
@@ -238,6 +241,7 @@ export default function Home() {
   );
   const [exams, setExams] = useState([]);
   const [landing, setLanding] = useState(null);
+  const [leaderboardPreview, setLeaderboardPreview] = useState(null);
   const [selectedTarget, setSelectedTarget] = useState("All");
   const [previewCardFlipped, setPreviewCardFlipped] = useState(false);
   const [cbtSelectedOption, setCbtSelectedOption] = useState(1);
@@ -275,17 +279,28 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (carouselPaused || prefersReducedMotion) return undefined;
+    if (carouselPaused) return undefined;
+    const intervalMs = prefersReducedMotion
+      ? Math.max(HERO_CAROUSEL_INTERVAL_MS, 5500)
+      : HERO_CAROUSEL_INTERVAL_MS;
     const timer = window.setInterval(
       () => setActiveSlide((current) => (current + 1) % heroSlides.length),
-      HERO_CAROUSEL_INTERVAL_MS
+      intervalMs
     );
     return () => window.clearInterval(timer);
   }, [carouselPaused, prefersReducedMotion]);
 
   useEffect(() => {
     api("/exams", { token })
-      .then((examData) => setExams(examData?.exams || []))
+      .then((examData) => {
+        const list = examData?.exams || [];
+        setExams(list);
+        if (list[0]?.id) {
+          api(`/leaderboard/${list[0].id}`, { token })
+            .then((lb) => setLeaderboardPreview({ exam: list[0], data: lb }))
+            .catch(() => {});
+        }
+      })
       .catch(() => {});
     api("/landing-content")
       .then((contentData) =>
@@ -295,6 +310,29 @@ export default function Home() {
       )
       .catch(() => {});
   }, [token]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const nodes = Array.from(document.querySelectorAll(".mx-reveal"));
+    if (!nodes.length) return undefined;
+    if (typeof IntersectionObserver === "undefined") {
+      nodes.forEach((n) => n.classList.add("is-visible"));
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -32px 0px" }
+    );
+    nodes.forEach((n) => observer.observe(n));
+    return () => observer.disconnect();
+  }, [exams.length]);
 
   const filteredOfferings = useMemo(() => {
     if (selectedTarget === "All") return exams.slice(0, 6);
@@ -505,130 +543,22 @@ export default function Home() {
                       aria-hidden={!isActive}
                     >
                       {slideItem.visualType === "dashboard" ? (
-                        <div className="mx-mac-window">
-                          <div className="mx-float-pill top-left">
-                            <CheckCircle2 size={13} aria-hidden="true" />
-                            Physics · Mechanics · <strong>92%</strong>
-                          </div>
-
-                          <div className="mx-mac-topbar">
-                            <div className="mx-mac-dots" aria-hidden="true">
-                              <span />
-                              <span />
-                              <span />
+                        <React.Suspense
+                          fallback={
+                            <div
+                              className="mx-3d-stage"
+                              style={{ justifyContent: "center", alignItems: "center" }}
+                            >
+                              <div className="spinner" />
                             </div>
-                            <div className="mx-mac-progress">
-                              <span>Sample Readiness: 62%</span>
-                              <div className="mx-mac-bar">
-                                <i />
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="mx-mac-body">
-                            <div className="mx-mac-chart-card">
-                              <small>ILLUSTRATIVE SCORE TREND</small>
-                              <div className="mx-mac-score-row">
-                                <strong>648</strong>
-                                <div className="mx-mac-badges">
-                                  <span className="up">↑ +48 Score Lift</span>
-                                  <span className="tier">★ Consistent Pace</span>
-                                </div>
-                              </div>
-                              <svg
-                                viewBox="0 0 260 90"
-                                className="mx-mac-svg"
-                                aria-hidden="true"
-                              >
-                                <defs>
-                                  <linearGradient
-                                    id="mxChartGrad"
-                                    x1="0"
-                                    y1="0"
-                                    x2="0"
-                                    y2="1"
-                                  >
-                                    <stop
-                                      offset="0%"
-                                      stopColor="#3548c5"
-                                      stopOpacity="0.28"
-                                    />
-                                    <stop
-                                      offset="100%"
-                                      stopColor="#0ca7b7"
-                                      stopOpacity="0.0"
-                                    />
-                                  </linearGradient>
-                                </defs>
-                                <path
-                                  d="M6,74 C55,68 95,52 140,42 C185,32 215,18 250,14 L250,86 L6,86 Z"
-                                  fill="url(#mxChartGrad)"
-                                />
-                                <path
-                                  d="M6,74 C55,68 95,52 140,42 C185,32 215,18 250,14"
-                                  fill="none"
-                                  stroke="#2739b8"
-                                  strokeWidth="3"
-                                  strokeLinecap="round"
-                                />
-                                <circle cx="250" cy="14" r="4.5" fill="#0ca7b7" />
-                              </svg>
-                            </div>
-
-                            <div className="mx-mac-side-stack">
-                              <div className="mx-mac-mini-card">
-                                <small>FEATURED MOCK</small>
-                                <strong>{featuredNextExam.title}</strong>
-                                <p>
-                                  {featuredNextExam.questions || 75} MCQs ·{" "}
-                                  {featuredNextExam.duration || 180}m
-                                </p>
-                                <div className="mx-mac-mini-bottom">
-                                  <span>
-                                    {(
-                                      featuredNextExam.registered || 2486
-                                    ).toLocaleString("en-IN")}{" "}
-                                    joined
-                                  </span>
-                                  <Link
-                                    to={`/exams/${featuredNextExam.id}`}
-                                    className="mx-mac-play-btn"
-                                    aria-label={`Open ${featuredNextExam.title}`}
-                                    tabIndex={isActive ? 0 : -1}
-                                  >
-                                    <Play size={12} fill="currentColor" />
-                                  </Link>
-                                </div>
-                              </div>
-
-                              <div className="mx-mac-mini-card">
-                                <small>QUESTION BANK</small>
-                                <strong>4 Core Subjects</strong>
-                                <Link
-                                  to="/exams"
-                                  className="mx-mac-queue-btn"
-                                  tabIndex={isActive ? 0 : -1}
-                                >
-                                  Browse Exams <ArrowRight size={13} />
-                                </Link>
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="mx-mac-footer">
-                            <span>Subject Focus</span>
-                            <div className="mx-mac-tags">
-                              <i>Electrochemistry</i>
-                              <i>Genetics</i>
-                              <i>Ray Optics</i>
-                            </div>
-                          </div>
-
-                          <div className="mx-float-pill bottom-right">
-                            <Zap size={13} aria-hidden="true" />
-                            Timed CBT · Instant Review
-                          </div>
-                        </div>
+                          }
+                        >
+                          <HeroKnowledgeSphere3D
+                            featuredExam={featuredNextExam}
+                            isActive={isActive}
+                            reducedMotion={prefersReducedMotion}
+                          />
+                        </React.Suspense>
                       ) : (
                         <HeroRewardSlide
                           slide={slideItem}
@@ -720,7 +650,7 @@ export default function Home() {
         </section>
 
         {/* 3. CBT MODE SHOWCASE (Screenshot 3) */}
-        <section className="mx-cbt-section" id="cbt-mode">
+        <section className="mx-cbt-section mx-reveal" id="cbt-mode">
           <div className="container mx-cbt-grid">
             <div className="mx-cbt-copy">
               <span className="mx-section-pill-tag">
@@ -839,7 +769,7 @@ export default function Home() {
         </section>
 
         {/* 4. DARK PREPARATION TRACKS BENTO (Screenshot 4 Structure) */}
-        <section className="mx-dark-band" id="tracks">
+        <section className="mx-dark-band mx-reveal" id="tracks">
           <div className="container">
             <div className="mx-dark-header">
               <h2>
@@ -894,7 +824,7 @@ export default function Home() {
         </section>
 
         {/* 5. OUR OFFERINGS — EXAM DISCOVERY GRID (Screenshot 5) */}
-        <section className="mx-offerings-section" id="offerings">
+        <section className="mx-offerings-section mx-reveal" id="offerings">
           <div className="container">
             <div className="mx-section-top">
               <div>
@@ -947,7 +877,7 @@ export default function Home() {
         </section>
 
         {/* 6. DARK FEATURES BENTO (Screenshot 6) */}
-        <section className="mx-dark-band" id="features">
+        <section className="mx-dark-band mx-reveal" id="features">
           <div className="container">
             <div className="mx-dark-intro">
               <span className="mx-eyebrow-dot cyan">● FEATURES</span>
@@ -1099,8 +1029,85 @@ export default function Home() {
           </div>
         </section>
 
+        {/* 6B. LIVE MERIT LEADERBOARD PREVIEW */}
+        <section className="mx-lb-preview-section mx-reveal" id="leaderboard-preview">
+          <div className="container">
+            <div className="mx-section-top">
+              <div>
+                <span className="mx-eyebrow-dot cyan">● NATIONAL MERIT STANDINGS</span>
+                <h2>
+                  Deterministic Rankings &amp;{" "}
+                  <span className="mx-accent-blue">Verified Merit.</span>
+                </h2>
+                <p>
+                  {leaderboardPreview?.exam?.title
+                    ? `Live top standings from ${leaderboardPreview.exam.title}, computed from server-verified accuracy and completion speed.`
+                    : "Real-time all-India candidate standings ranked deterministically by score, accuracy, and completion time."}
+                </p>
+              </div>
+              <Link
+                to={user?.role === "student" ? "/student/leaderboard" : "/login"}
+                className="btn btn-outline small"
+              >
+                {user?.role === "student" ? "Open Full Leaderboard" : "Sign In for Leaderboard"}{" "}
+                <ArrowRight size={15} />
+              </Link>
+            </div>
+
+            {leaderboardPreview?.data?.topThree?.length ? (
+              <div className="mx-lb-podium-grid">
+                {leaderboardPreview.data.topThree.map((entry, index) => (
+                  <article
+                    key={entry.studentId || entry.rank || index}
+                    className={`mx-lb-card rank-${entry.rank || index + 1}`}
+                  >
+                    <div className="mx-lb-card-top">
+                      <span className="mx-lb-rank-pill">RANK #{entry.rank || index + 1}</span>
+                      <span className="mx-lb-city">{entry.studentCity || "India"}</span>
+                    </div>
+                    <div className="mx-lb-candidate">
+                      <div className="mx-lb-avatar">
+                        {entry.studentName?.charAt(0) || "M"}
+                      </div>
+                      <div>
+                        <strong>{entry.studentName}</strong>
+                        <small className="tabular-nums">Time: {entry.formattedTime || "—"}</small>
+                      </div>
+                    </div>
+                    <div className="mx-lb-metrics">
+                      <div>
+                        <span>Score</span>
+                        <strong className="tabular-nums">
+                          {entry.score}/{entry.maximumMarks}
+                        </strong>
+                      </div>
+                      <div>
+                        <span>Accuracy</span>
+                        <strong className="tabular-nums">{entry.accuracy}%</strong>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="mx-lb-empty-panel">
+                <Trophy size={26} aria-hidden="true" />
+                <div>
+                  <strong>Live Merit Standings Ready</strong>
+                  <p>
+                    Rankings update immediately when candidates submit published mock assessments.
+                  </p>
+                </div>
+                <Link to="/exams" className="btn btn-primary small">
+                  Attempt an Assessment <ArrowRight size={14} />
+                </Link>
+              </div>
+            )}
+          </div>
+        </section>
+
         {/* 7. STUDY ENVIRONMENTS 4-COLUMN GALLERY (Screenshot 7 Structure + Section 6 Images) */}
-        <section className="mx-gallery-section">
+        <section className="mx-gallery-section mx-reveal">
           <div className="container">
             <div className="mx-gallery-head">
               <span className="mx-eyebrow-dot">● BUILT FOR ASPIRANTS</span>
@@ -1133,7 +1140,7 @@ export default function Home() {
         </section>
 
         {/* 8. WHY MERITX — 6-CARD CAPABILITY GRID (Screenshot 8) */}
-        <section className="mx-why-section" id="about">
+        <section className="mx-why-section mx-reveal" id="about">
           <div className="container">
             <div className="mx-why-head">
               <span className="mx-eyebrow-dot">● WHY MERITX</span>
@@ -1208,7 +1215,7 @@ export default function Home() {
         </section>
 
         {/* 9. TRACKS STRIP + ASK MERITX MENTOR COUNSELLOR CARD (Screenshot 9) */}
-        <section className="mx-coverage-section">
+        <section className="mx-coverage-section mx-reveal">
           <div className="container">
             <div className="mx-coverage-head">
               <span className="mx-eyebrow-dot">● EXAM COVERAGE</span>
@@ -1284,7 +1291,7 @@ export default function Home() {
         </section>
 
         {/* 10. STUDENT WORKSPACE ACCESS (Preserved Functional Login & OTP Register) */}
-        <section className="home-auth-section" id="student-portal">
+        <section className="home-auth-section mx-reveal" id="student-portal">
           <div className="container">
             <div className="mx-auth-intro">
               <span className="mx-eyebrow-dot">● STUDENT WORKSPACE ACCESS</span>
@@ -1511,7 +1518,7 @@ export default function Home() {
         </section>
 
         {/* 11. FAQ & TRANSPARENCY SECTION */}
-        <section className="mx-faq-section" id="contact">
+        <section className="mx-faq-section mx-reveal" id="contact">
           <div className="container mx-faq-grid">
             <div>
               <span className="mx-eyebrow-dot">● GOOD TO KNOW</span>

@@ -6,18 +6,18 @@
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(15, 23, 42, 0.62);
-  backdrop-filter: blur(6px);
+  background: rgba(4, 7, 16, 0.78);
+  backdrop-filter: blur(10px);
   animation: mxPromoFadeIn 0.2s ease-out both;
 }
 
 .mx-promo-dialog {
   width: min(560px, 100%);
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 20px;
-  padding: 22px 24px 22px;
-  box-shadow: 0 28px 70px rgba(15, 23, 42, 0.34);
+  background: var(--bg-navy);
+  border: 1px solid var(--line-strong);
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   animation: mxPromoSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
@@ -41,10 +41,11 @@
   align-items: center;
   gap: 5px;
   align-self: flex-start;
-  padding: 3px 9px;
+  padding: 4px 10px;
   border-radius: 999px;
-  background: #eef0ff;
-  color: #3548c5;
+  background: rgba(66, 99, 255, 0.18);
+  border: 1px solid rgba(37, 217, 255, 0.3);
+  color: var(--neon-cyan);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -52,10 +53,11 @@
 
 .mx-promo-header h2 {
   margin: 0;
+  font-family: var(--font-display);
   font-size: 20px;
   font-weight: 800;
   letter-spacing: -0.03em;
-  color: #171d39;
+  color: var(--text-primary);
   line-height: 1.25;
 }
 
@@ -65,27 +67,27 @@
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  border: 1px solid #dce3f0;
+  border: 1px solid var(--line-strong);
   border-radius: 10px;
-  background: #f8fafc;
-  color: #475569;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .mx-promo-close:hover {
-  background: #eef0ff;
-  border-color: #c7d2fe;
-  color: #171d39;
+  background: rgba(66, 99, 255, 0.2);
+  border-color: var(--neon-cyan);
+  color: var(--text-primary);
 }
 
 .mx-promo-media-btn {
   display: block;
   width: 100%;
   padding: 0;
-  border: 1px solid #e4e8f1;
+  border: 1px solid var(--line);
   border-radius: 14px;
   overflow: hidden;
-  background: #0d1530;
+  background: var(--bg-midnight);
   cursor: pointer;
 }
 
@@ -109,7 +111,7 @@
   justify-content: center;
   gap: 8px;
   padding: 24px;
-  background: linear-gradient(135deg, #111a77 0%, #2739b8 55%, #0ca7b7 100%);
+  background: linear-gradient(135deg, #070B18 0%, #3155E7 55%, #25D9FF 120%);
   color: #ffffff;
   text-align: center;
 }
@@ -118,17 +120,17 @@
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.14em;
-  color: #a5f3fc;
+  color: #BAE6FD;
 }
 
 .mx-promo-fallback strong {
   font-size: 24px;
-  font-family: Manrope, sans-serif;
+  font-family: var(--font-display);
 }
 
 .mx-promo-fallback small {
   font-size: 13px;
-  color: #dbeafe;
+  color: #E2E8F0;
 }
 
 .mx-promo-footer {
@@ -142,7 +144,7 @@
   margin: 0;
   font-size: 13.5px;
   line-height: 1.55;
-  color: #5b6782;
+  color: var(--text-secondary);
 }
 
 .mx-promo-actions {
@@ -160,12 +162,8 @@
 }
 
 @keyframes mxPromoFadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes mxPromoSlideUp {

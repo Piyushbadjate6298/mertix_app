@@ -27,6 +27,7 @@ async function bootstrap() {
     }
   });
 
+
   const shutdown = async (signal) => {
     logger.info(`Received ${signal}. Shutting down gracefully...`);
     server.close(async () => {

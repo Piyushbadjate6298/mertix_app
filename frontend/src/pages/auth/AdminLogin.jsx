@@ -79,24 +79,24 @@ export default function AdminLogin() {
           <Link to="/" className="auth-back">
             ← Back to website
           </Link>
-          <span className="eyebrow" style={{ color: '#0f4c81' }}>ADMINISTRATION PORTAL</span>
+          <span className="eyebrow" style={{ color: '#A78BFA' }}>ADMINISTRATION PORTAL</span>
           <h2>Administrator Sign In</h2>
           <p className="auth-sub">
             Enter your authorized credentials to access the Admin Dashboard or Super Admin Finance Console.
           </p>
 
           <div
+            className="alert info"
             style={{
-              background: '#f8fafc',
-              border: '1px solid #e2e8f0',
-              borderRadius: '8px',
-              padding: '10px 14px',
-              fontSize: '12px',
-              color: '#475569',
+              background: 'rgba(135, 91, 255, 0.14)',
+              borderColor: 'rgba(135, 91, 255, 0.34)',
+              color: '#DDD6FE',
               marginBottom: '20px',
             }}
           >
-            <strong>Restricted Access:</strong> Public administrative registration is strictly disabled. Only pre-authorized accounts may authenticate.
+            <div>
+              <strong>Restricted Access:</strong> Public administrative registration is strictly disabled. Only pre-authorized accounts may authenticate.
+            </div>
           </div>
 
           {notice && <div className="alert success">{notice}</div>}

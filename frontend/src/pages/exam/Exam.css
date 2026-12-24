@@ -4,9 +4,9 @@
    ========================================================================== */
 
 :root {
-  --exam-primary: #2563eb;
-  --exam-primary-hover: #1d4ed8;
-  --exam-primary-light: #eff6ff;
+  --exam-primary: #4263FF;
+  --exam-primary-hover: #3155E7;
+  --exam-primary-light: #EFF4FF;
   --exam-border: #e2e8f0;
   --exam-border-subtle: #f1f5f9;
   --exam-bg-light: #f8fafc;
@@ -175,7 +175,8 @@
 .countdown-clock strong {
   display: block;
   font-size: 15px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: 0.03em;
@@ -959,20 +960,24 @@
 .pre-exam-screen {
   min-height: 100vh;
   min-height: 100dvh;
-  background: #0f172a;
+  background:
+    radial-gradient(ellipse 65% 55% at 85% 15%, rgba(66, 99, 255, 0.22), transparent),
+    radial-gradient(ellipse 50% 45% at 15% 85%, rgba(37, 217, 255, 0.14), transparent),
+    var(--bg-midnight);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 30px 20px;
+  padding: 32px 20px;
 }
 
 .pre-exam-container {
   width: 100%;
-  max-width: 1040px;
+  max-width: 1060px;
   background: #ffffff;
-  border-radius: 20px;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
-  padding: 32px 36px;
+  border: 1px solid rgba(37, 217, 255, 0.28);
+  border-radius: 22px;
+  box-shadow: 0 28px 72px rgba(3, 6, 16, 0.65);
+  padding: 34px 36px;
 }
 
 .pre-exam-header {
@@ -1210,13 +1215,16 @@
    ------------------------------------------------------------- */
 .exam-results-screen {
   min-height: 100vh;
-  background: #f8fafc;
-  padding: 36px 20px;
+  background:
+    radial-gradient(ellipse 60% 45% at 85% 10%, rgba(66, 99, 255, 0.16), transparent),
+    var(--bg-midnight);
+  color: var(--text-primary);
+  padding: 38px 20px;
   overflow-y: auto;
 }
 
 .results-container {
-  max-width: 960px;
+  max-width: 980px;
   margin: 0 auto;
 }
 
@@ -1235,24 +1243,25 @@
   gap: 6px;
   font-size: 11px;
   font-weight: 700;
-  color: #059669;
-  background: #d1fae5;
-  padding: 3px 10px;
+  color: #4ADE80;
+  background: rgba(34, 197, 94, 0.16);
+  border: 1px solid rgba(34, 197, 94, 0.34);
+  padding: 4px 11px;
   border-radius: 20px;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .results-header h1 {
   font-size: 26px;
   font-weight: 800;
   margin: 0 0 4px 0;
-  color: var(--exam-text);
-  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  letter-spacing: -0.025em;
 }
 
 .results-header p {
   font-size: 13px;
-  color: var(--exam-text-muted);
+  color: var(--text-secondary);
   margin: 0;
 }
 
@@ -1264,41 +1273,43 @@
 }
 
 .result-metric-card {
-  background: #ffffff;
-  border: 1px solid var(--exam-border);
-  border-radius: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
   padding: 18px 16px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--shadow-sm);
 }
 
 .result-metric-card.primary {
-  background: #eff6ff;
-  border-color: #bfdbfe;
+  background: rgba(66, 99, 255, 0.16);
+  border-color: rgba(37, 217, 255, 0.35);
 }
 
 .result-metric-card.green {
-  background: #f0fdf4;
-  border-color: #bbf7d0;
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(34, 197, 94, 0.34);
 }
 
 .result-metric-card.red {
-  background: #fef2f2;
-  border-color: #fecaca;
+  background: rgba(251, 83, 103, 0.14);
+  border-color: rgba(251, 83, 103, 0.34);
 }
 
 .metric-label {
   display: block;
   font-size: 10px;
   font-weight: 800;
-  letter-spacing: 0.05em;
-  color: var(--exam-text-muted);
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
   margin-bottom: 6px;
 }
 
 .metric-huge {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
   font-size: 28px;
   font-weight: 800;
-  color: var(--exam-text);
+  color: var(--text-primary);
   line-height: 1.1;
   margin-bottom: 4px;
 }
@@ -1306,20 +1317,20 @@
 .metric-denom {
   font-size: 15px;
   font-weight: 500;
-  color: var(--exam-text-subtle);
+  color: var(--text-secondary);
 }
 
 .metric-sub {
   font-size: 11px;
-  color: var(--exam-text-muted);
+  color: var(--text-muted);
 }
 
 .results-review-card {
-  background: #ffffff;
-  border: 1px solid var(--exam-border);
-  border-radius: 14px;
+  background: var(--bg-navy);
+  border: 1px solid var(--line);
+  border-radius: 18px;
   padding: 24px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--shadow-md);
 }
 
 .review-filter-bar {
@@ -1327,7 +1338,7 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
-  border-bottom: 1px solid var(--exam-border);
+  border-bottom: 1px solid var(--line);
   padding-bottom: 14px;
   gap: 12px;
   flex-wrap: wrap;
@@ -1337,6 +1348,7 @@
   font-size: 16px;
   font-weight: 700;
   margin: 0;
+  color: var(--text-primary);
 }
 
 .review-filters {
@@ -1347,23 +1359,24 @@
 .filter-btn {
   font-size: 11.5px;
   font-weight: 600;
-  padding: 5px 12px;
-  border-radius: 6px;
-  border: 1px solid var(--exam-border);
-  background: #ffffff;
-  color: var(--exam-text-muted);
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .filter-btn:hover {
-  background: #f8fafc;
+  color: var(--text-primary);
+  border-color: var(--neon-cyan);
 }
 
 .filter-btn.active {
-  background: var(--exam-primary);
+  background: var(--primary-electric);
   color: #ffffff;
-  border-color: var(--exam-primary);
+  border-color: var(--primary-electric);
 }
 
 .review-list {
@@ -1373,10 +1386,11 @@
 }
 
 .review-item-card {
-  border: 1px solid var(--exam-border);
-  border-radius: 10px;
-  padding: 16px 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 18px 20px;
   background: #ffffff;
+  color: #0f172a;
 }
 
 .review-item-card.correct {

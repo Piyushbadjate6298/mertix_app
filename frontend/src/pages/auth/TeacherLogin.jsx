@@ -95,24 +95,16 @@ export default function TeacherLogin() {
           <Link to="/" className="auth-back">
             ← Back to website
           </Link>
-          <span className="eyebrow" style={{ color: '#0d5db8' }}>TEACHER PORTAL</span>
+          <span className="eyebrow">TEACHER PORTAL</span>
           <h2>Teacher Sign In</h2>
           <p className="auth-sub">
             Enter your username or registered teacher email ID to access your faculty dashboard.
           </p>
 
-          <div
-            style={{
-              background: '#f8fafc',
-              border: '1px solid #e2e8f0',
-              borderRadius: '8px',
-              padding: '10px 14px',
-              fontSize: '12px',
-              color: '#475569',
-              marginBottom: '20px',
-            }}
-          >
-            <strong>Restricted Access:</strong> Only registered and authorized faculty can log in here. Public registration is not permitted.
+          <div className="alert info" style={{ marginBottom: '20px' }}>
+            <div>
+              <strong>Restricted Access:</strong> Only registered and authorized faculty can log in here. Public registration is not permitted.
+            </div>
           </div>
 
           {notice && <div className="alert success">{notice}</div>}

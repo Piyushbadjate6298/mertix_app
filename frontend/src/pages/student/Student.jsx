@@ -956,7 +956,7 @@ export function StudentDashboard() {
         <div className="wallet-hero-main">
           <span className="demo-pill">DEMO MODE · SIMULATED INR</span>
           <div className="wallet-hero-label">Available Wallet Balance</div>
-          <div className="wallet-hero-balance">
+          <div className="wallet-hero-balance tabular-nums">
             {money(currentWallet.availableBalance ?? 0)}
           </div>
           <p className="wallet-hero-sub">
@@ -977,6 +977,38 @@ export function StudentDashboard() {
             <Wallet size={16} /> View Ledger
           </Link>
         </div>
+      </div>
+
+      {/* Quick Actions Bar */}
+      <div className="quick-actions-grid" style={{ marginTop: 20 }}>
+        <Link to="/student/available" className="quick-action-tile">
+          <BookOpen size={18} />
+          <div>
+            <strong>Explore Exams</strong>
+            <small>Browse open mock series</small>
+          </div>
+        </Link>
+        <Link to="/student/exams" className="quick-action-tile">
+          <ClipboardList size={18} />
+          <div>
+            <strong>My Active Exams</strong>
+            <small>{registeredExams.length} enrolled</small>
+          </div>
+        </Link>
+        <Link to="/student/results" className="quick-action-tile">
+          <BarChart3 size={18} />
+          <div>
+            <strong>Result Analytics</strong>
+            <small>{attempts.length} evaluated</small>
+          </div>
+        </Link>
+        <Link to="/student/leaderboard" className="quick-action-tile">
+          <Trophy size={18} />
+          <div>
+            <strong>Merit Standings</strong>
+            <small>Compare rank &amp; accuracy</small>
+          </div>
+        </Link>
       </div>
 
       {/* 4 Key Metric Cards */}
@@ -1170,6 +1202,42 @@ export function StudentDashboard() {
           }}
         />
       )}
+
+      {/* Performance Visualization Panel (Driven Strictly by Real Attempt Data) */}
+      <section className="panel" style={{ marginTop: 22 }}>
+        <div className="panel-head">
+          <div>
+            <h3>Accuracy &amp; Performance Trajectory</h3>
+            <p className="muted" style={{ margin: "4px 0 0", fontSize: 12.5 }}>
+              Computed directly from your completed mock assessment attempts.
+            </p>
+          </div>
+          <Link className="action-link" to="/student/results">
+            Detailed Review <ArrowUpRight size={14} />
+          </Link>
+        </div>
+        {attempts.length ? (
+          <div className="perf-chart-wrap">
+            {attempts.slice(0, 6).map((a, index) => {
+              const pct = Math.max(4, Math.min(100, Math.round(a.result?.accuracy ?? a.result?.percentage ?? 0)));
+              return (
+                <div className="perf-bar-col" key={a.id || index}>
+                  <span className="perf-bar-val tabular-nums">{pct}%</span>
+                  <div className="perf-bar-track">
+                    <div className="perf-bar-fill" style={{ height: `${pct}%` }} />
+                  </div>
+                  <small className="perf-bar-label">Mock #{index + 1}</small>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <Empty
+            title="No completed attempts yet"
+            text="Submit your first examination to visualize real-time score and accuracy progression."
+          />
+        )}
+      </section>
 
       {/* Motivational Banner */}
       <div className="student-banner">
@@ -1842,7 +1910,7 @@ export function MyWallet() {
               </thead>
               <tbody>
                 {transactions.map((tx) => {
-                  const isCredit = tx.type === "deposit" || tx.type === "refund";
+                  const isCredit = isCreditTxType(tx.type);
                   return (
                     <tr key={tx.id}>
                       <td>

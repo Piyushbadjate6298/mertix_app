@@ -101,7 +101,39 @@ export function AdminDashboard() {
         <Loading />
       ) : (
         <>
-          <div className="grid-4">
+          {/* Admin Command Hero Banner */}
+          <div className="admin-hero-banner">
+            <div>
+              <span className="eyebrow" style={{ color: "#C4B5FD" }}>
+                ROYAL BLUE &amp; VIOLET COMMAND CENTER
+              </span>
+              <h2>Platform Operations &amp; Exam Telemetry</h2>
+              <p>
+                Monitor real-time exam scheduling, candidate enrollments, faculty papers, and platform audit events.
+              </p>
+            </div>
+            <div className="admin-conversion-card">
+              <div className="admin-conv-row">
+                <span>Attempt Completion Rate</span>
+                <strong className="tabular-nums">
+                  {data.registrations ? Math.min(100, Math.round((data.attempts / data.registrations) * 100)) : 0}%
+                </strong>
+              </div>
+              <div className="admin-bar-track">
+                <div
+                  className="admin-bar-fill"
+                  style={{
+                    width: `${data.registrations ? Math.min(100, Math.round((data.attempts / data.registrations) * 100)) : 0}%`,
+                  }}
+                />
+              </div>
+              <small className="tabular-nums">
+                {data.attempts} evaluated attempts across {data.registrations} registrations
+              </small>
+            </div>
+          </div>
+
+          <div className="grid-4" style={{ marginTop: 20 }}>
             <Stat
               icon={Users}
               label="Total Students"
@@ -164,7 +196,10 @@ export function AdminDashboard() {
                     <div>
                       <strong>{a.action.replaceAll("_", " ")}</strong>
                       <small>
-                        {a.detail} · {new Date(a.date).toLocaleString("en-IN")}
+                        {a.detail}
+                        {(a.createdAt || a.date) && !Number.isNaN(new Date(a.createdAt || a.date).getTime())
+                          ? ` · ${new Date(a.createdAt || a.date).toLocaleString("en-IN")}`
+                          : ""}
                       </small>
                     </div>
                   </div>

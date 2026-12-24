@@ -128,6 +128,17 @@ function PublicPromoWrapper() {
   return isPublicLanding ? <PromoModal /> : null;
 }
 
+function RouteTransitionShell({ children }) {
+  const location = useLocation();
+  const isLiveExam = location.pathname.startsWith("/take/");
+  if (isLiveExam) return children;
+  return (
+    <div key={location.pathname} className="mx-route-stage">
+      {children}
+    </div>
+  );
+}
+
 const protect = (role, Component) => (
   <Protected role={role}>
     <Component />
@@ -138,7 +149,8 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Routes>
+        <RouteTransitionShell>
+          <Routes>
           {/* Public & Student Auth Routes */}
           <Route path="/" element={<Home />} />
           <Route path="/exams" element={<Exams />} />
@@ -359,7 +371,8 @@ export default function App() {
           />
 
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+          </Routes>
+        </RouteTransitionShell>
         <PublicPromoWrapper />
         <SmartMeritX />
       </AuthProvider>
