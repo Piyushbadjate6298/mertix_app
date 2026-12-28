@@ -1,3 +1,25 @@
+Student
+
+ id - student@meritx.demo
+ Password - Student@123
+
+Teacher
+
+ id - teacher@meritx.demo
+ Password - Teacher@123
+
+Admin
+
+ id - admin@meritx.demo
+ Password - Admin@123
+
+Super Admin
+
+id - superadmin@meritx.demo
+ Password - Super@123
+
+ 
+
 # LGW MERITX — Node.js Backend & Neon PostgreSQL Database
 
 Production-grade, secure, and maintainable backend for the **LGW MERITX Online Examination Platform**.
