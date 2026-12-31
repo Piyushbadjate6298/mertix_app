@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   Users,
@@ -11,6 +11,8 @@ import {
   Compass,
   Clock3,
   ShieldCheck,
+  WifiOff,
+  RotateCw,
 } from 'lucide-react';
 import { SiteFooter, SiteHeader, Empty, Loading } from '../../components/Layouts';
 import { api, money } from '../../lib/api';
@@ -152,6 +154,7 @@ export default function Exams() {
 
   const [exams, setExams] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState(initialType);
   const [sortBy, setSortBy] = useState('recommended');
@@ -161,12 +164,27 @@ export default function Exams() {
     if (paramType) setFilter(paramType);
   }, [searchParams]);
 
-  useEffect(() => {
-    api('/exams', { token })
-      .then((d) => setExams(d.exams || []))
-      .catch(() => {})
+  const fetchExams = useCallback(() => {
+    setLoading(true);
+    setLoadError('');
+    return api('/exams', { token })
+      .then((d) => {
+        setExams(Array.isArray(d?.exams) ? d.exams : []);
+      })
+      .catch((err) => {
+        setExams([]);
+        if (err?.code === 'NETWORK_ERROR') {
+          setLoadError('Unable to load examinations. Please check your internet connection and try again.');
+        } else {
+          setLoadError(err?.message || 'Unable to load examinations. Please try again.');
+        }
+      })
       .finally(() => setLoading(false));
   }, [token]);
+
+  useEffect(() => {
+    fetchExams();
+  }, [fetchExams]);
 
   const handleTrackChange = (trackId) => {
     setFilter(trackId);
@@ -296,7 +314,7 @@ export default function Exams() {
             </div>
           </div>
 
-          {!loading && (
+          {!loading && !loadError && (
             <div className="exam-results-meta">
               <span>
                 <strong>{shown.length}</strong> examination{shown.length === 1 ? '' : 's'} found
@@ -318,6 +336,21 @@ export default function Exams() {
 
           {loading ? (
             <Loading />
+          ) : loadError ? (
+            <div className="exam-error-state" role="alert">
+              <span className="exam-error-icon" aria-hidden="true">
+                <WifiOff size={26} />
+              </span>
+              <strong>Unable to load examinations</strong>
+              <p>{loadError}</p>
+              <button
+                type="button"
+                className="btn btn-primary small"
+                onClick={fetchExams}
+              >
+                <RotateCw size={15} aria-hidden="true" /> Retry
+              </button>
+            </div>
           ) : shown.length ? (
             <div className="exam-list-grid">
               {shown.map((e) => (
@@ -325,7 +358,14 @@ export default function Exams() {
               ))}
             </div>
           ) : (
-            <Empty title="No matching exams" text="Try a different search or exam track filter." />
+            <Empty
+              title={exams.length === 0 ? 'No examinations found' : 'No matching exams'}
+              text={
+                exams.length === 0
+                  ? 'There are currently no examinations published.'
+                  : 'Try a different search or exam track filter.'
+              }
+            />
           )}
 
           <div className="exam-note">

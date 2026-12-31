@@ -497,6 +497,47 @@
   text-align: center;
 }
 
+.exam-error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  padding: 44px 24px;
+  margin-top: 8px;
+  border-radius: 18px;
+  border: 1px solid #fecdd3;
+  background: #fff5f6;
+  color: #171d39;
+}
+
+.exam-error-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #ffe4e8;
+  color: #be123c;
+  margin-bottom: 4px;
+}
+
+.exam-error-state strong {
+  font-size: 17px;
+  font-weight: 800;
+  color: #171d39;
+}
+
+.exam-error-state p {
+  margin: 0 0 8px;
+  max-width: 440px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #5e6a85;
+}
+
 /* Exam Details Page Styles (Preserved for ExamDetails.jsx) */
 .back-link {
   display: inline-flex;
