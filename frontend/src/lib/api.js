@@ -101,23 +101,23 @@ export async function api(path, { method = 'GET', body, token, headers = {} } = 
       }
       throw err;
     }
-    // If backend is unreachable (Failed to fetch) and offline fallback is permitted, delegate locally
-    const isNetworkError = err.name === 'TypeError' && err.message.includes('fetch');
-    const isRealGatewayPaymentCall =
-      cleanPath.startsWith('/me/wallet/deposit/status/') ||
-      ((cleanPath === '/me/wallet/deposit/verify' || cleanPath === '/me/wallet/deposit' || cleanPath === '/payments/verify') &&
-        body?.orderId &&
-        !String(body.orderId).startsWith('order_demo_') &&
-        !String(body.orderId).startsWith('ord_demo_'));
-    if (isNetworkError && isRealGatewayPaymentCall) {
-      const netErr = new Error('Unable to reach the payment verification server. Please check your connection and retry.');
+    // Surface a clear network error instead of silently serving mock or stale data when offline
+    const errMsg = String(err?.message || '').toLowerCase();
+    const isNetworkError =
+      (err?.name === 'TypeError' &&
+        (errMsg.includes('fetch') || errMsg.includes('network') || errMsg.includes('load failed'))) ||
+      (typeof navigator !== 'undefined' && navigator.onLine === false);
+    if (isNetworkError) {
+      const isPaymentCall =
+        cleanPath.startsWith('/me/wallet') || cleanPath.startsWith('/payments');
+      const netErr = new Error(
+        isPaymentCall
+          ? 'Unable to reach the payment verification server. Please check your internet connection and retry.'
+          : 'You appear to be offline or the MeritX server is unreachable. Please check your internet connection and try again.'
+      );
       netErr.code = 'NETWORK_ERROR';
       netErr.retryable = true;
       throw netErr;
-    }
-    if (isNetworkError) {
-      console.warn(`[API] Backend unreachable at ${targetUrl}. Engaging client-side service fallback.`);
-      return localFallbackRouter(path, { method, body, token: authToken });
     }
     throw err;
   }

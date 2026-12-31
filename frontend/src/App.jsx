@@ -9,6 +9,7 @@ import {
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import SmartMeritX from "./components/SmartMeritX";
 import PromoModal from "./components/PromoModal";
+import PwaUpdatePrompt from "./components/PwaUpdatePrompt";
 import Home from "./pages/public/Home";
 import Exams from "./pages/public/Exams";
 import ExamDetails from "./pages/public/ExamDetails";
@@ -362,6 +363,7 @@ export default function App() {
         </Routes>
         <PublicPromoWrapper />
         <SmartMeritX />
+        <PwaUpdatePrompt />
       </AuthProvider>
     </BrowserRouter>
   );
